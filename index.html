@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional RPS Trainer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS: style.css content */
+        /* Reset and Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #121212; /* Dark background */
+            color: #E0E0E0; /* Light text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            background-color: #1E1E1E;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            color: #4CAF50; /* Accent color: Green */
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        /* Scoreboard Styling */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: #2C2C2C;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .score-box p {
+            font-size: 0.8rem;
+            color: #9E9E9E;
+            margin-top: 5px;
+        }
+
+        #player-score, #computer-score, #tie-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        /* Player/AI Score Colors */
+        #player-score { color: #4CAF50; } /* Green for Player */
+        #computer-score { color: #F44336; } /* Red for AI */
+        .ties #tie-score { color: #FFEB3B; } /* Yellow for Ties */
+
+
+        /* Choice Buttons */
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+
+        .choice-btn {
+            background-color: #383838;
+            color: #E0E0E0;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .choice-btn:hover {
+            background-color: #4CAF50;
+            transform: translateY(-2px);
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result Area */
+        .result-area {
+            margin-bottom: 30px;
+        }
+
+        #message {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            min-height: 25px; /* Prevent layout shift */
+        }
+
+        /* Dynamic Result Classes */
+        .win { color: #4CAF50; }
+        .lose { color: #F44336; }
+        .tie { color: #FFEB3B; }
+
+        #move-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: #9E9E9E;
+        }
+
+        #player-move, #computer-move {
+            font-size: 2rem;
+            font-weight: 700;
+            min-width: 70px; 
+        }
+
+        #vs-text {
+            margin: 0 10px;
+            color: #616161;
+            font-size: 1rem;
+        }
+
+        /* Stats and Reset */
+        .stats-area {
+            padding: 15px;
+            background-color: #2C2C2C;
+            border-radius: 8px;
+        }
+
+        #reset-btn {
+            background-color: #616161;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+
+        #reset-btn:hover {
+            background-color: #F44336; /* Red for reset action */
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 480px) {
+            .choice-btn {
+                padding: 12px 5px;
+                font-size: 1rem;
+            }
+
+            #player-score, #computer-score, #tie-score {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Rock Paper Scissors Trainer 🧠</h1>
+
+        <div class="scoreboard">
+            <div class="score-box">
+                <span id="player-score">0</span>
+                <p>You</p>
+            </div>
+            <div class="score-box ties">
+                <span id="tie-score">0</span>
+                <p>Ties</p>
+            </div>
+            <div class="score-box">
+                <span id="computer-score">0</span>
+                <p>AI</p>
+            </div>
+        </div>
+
+        <div class="choices">
+            <button class="choice-btn" data-choice="rock">✊ Rock</button>
+            <button class="choice-btn" data-choice="paper">✋ Paper</button>
+            <button class="choice-btn" data-choice="scissors">✌ Scissors</button>
+        </div>
+
+        <div class="result-area">
+            <p id="message">Make your move to start practicing!</p>
+            <div id="move-display">
+                <span id="player-move"></span>
+                <span id="vs-text">VS</span>
+                <span id="computer-move"></span>
+            </div>
+        </div>
+
+        <div class="stats-area">
+            <p>Mode: <strong id="game-mode">Advanced AI (Pattern-Aware)</strong></p>
+            <button id="reset-btn">Reset Score</button>
+        </div>
+        
+    </div>
+
+    <script>
+        // JavaScript: script.js content
+        
+        // --- DOM Elements ---
+        const playerScoreEl = document.getElementById('player-score');
+        const computerScoreEl = document.getElementById('computer-score');
+        const tieScoreEl = document.getElementById('tie-score');
+        const messageEl = document.getElementById('message');
+        const playerMoveEl = document.getElementById('player-move');
+        const computerMoveEl = document.getElementById('computer-move');
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // --- Game State (Persistent via Local Storage) ---
+        let score = JSON.parse(localStorage.getItem('rpsScore')) || {
+            player: 0,
+            computer: 0,
+            ties: 0
+        };
+
+        // History for Pattern-Aware AI: Stores the player's last few moves
+        let playerHistory = JSON.parse(localStorage.getItem('rpsHistory')) || [];
+        const HISTORY_MAX_SIZE = 5;
+
+        const CHOICES = {
+            rock: { name: 'Rock', emoji: '✊', beats: 'scissors' },
+            paper: { name: 'Paper', emoji: '✋', beats: 'rock' },
+            scissors: { name: 'Scissors', emoji: '✌', beats: 'paper' }
+        };
+
+        // --- Initialization ---
+        function updateScoreboard() {
+            playerScoreEl.textContent = score.player;
+            computerScoreEl.textContent = score.computer;
+            tieScoreEl.textContent = score.ties;
+            localStorage.setItem('rpsScore', JSON.stringify(score));
+            localStorage.setItem('rpsHistory', JSON.stringify(playerHistory));
+        }
+
+        // Load score on startup
+        updateScoreboard();
+
+        // --- AI Logic: Pattern-Aware (Advanced Practice Mode) ---
+        function getComputerChoice() {
+            const choicesArray = ['rock', 'paper', 'scissors'];
+
+            // 1. If history is too short, play randomly
+            if (playerHistory.length < 3) {
+                const randomIndex = Math.floor(Math.random() * 3);
+                return choicesArray[randomIndex];
+            }
+
+            // 2. Look for the player's most recent move
+            const lastMove = playerHistory[playerHistory.length - 1];
+            
+            // 3. Simple Pattern Strategy: If the player repeated the last move, the AI counters.
+            // Check if the last two moves were the same
+            if (playerHistory.length >= 2 && playerHistory[playerHistory.length - 2] === lastMove) {
+                // Player is repeating. Counter the repeated move.
+                const counterMove = CHOICES[lastMove].beats;
+                // Introduce a slight randomness to prevent being perfectly predictable
+                if (Math.random() < 0.7) { // 70% chance to counter
+                    return counterMove;
+                }
+            }
+            
+            // 4. Default to random if no immediate pattern is found or randomness dictates
+            const randomIndex = Math.floor(Math.random() * 3);
+            return choicesArray[randomIndex];
+        }
+
+        // --- Game Logic ---
+        function determineWinner(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) {
+                return 'tie';
+            }
+            if (CHOICES[playerChoice].beats === computerChoice) {
+                return 'win';
+            }
+            return 'lose';
+        }
+
+        function displayResult(playerChoice, computerChoice, result) {
+            // 1. Update Move Display
+            playerMoveEl.textContent = CHOICES[playerChoice].emoji;
+            computerMoveEl.textContent = CHOICES[computerChoice].emoji;
+
+            // 2. Update Message and Color
+            messageEl.classList.remove('win', 'lose', 'tie');
+            if (result === 'win') {
+                score.player++;
+                messageEl.textContent = 'YOU WIN! The AI is learning your moves.';
+                messageEl.classList.add('win');
+            } else if (result === 'lose') {
+                score.computer++;
+                messageEl.textContent = 'YOU LOSE. The AI countered your pattern.';
+                messageEl.classList.add('lose');
+            } else {
+                score.ties++;
+                messageEl.textContent = 'It\'s a TIE. Try breaking your rhythm.';
+                messageEl.classList.add('tie');
+            }
+
+            updateScoreboard();
+        }
+
+        function recordPlayerMove(playerChoice) {
+            playerHistory.push(playerChoice);
+            // Keep the history array manageable for analysis
+            if (playerHistory.length > HISTORY_MAX_SIZE) {
+                playerHistory.shift(); // Remove the oldest move
+            }
+        }
+
+        function playGame(playerChoice) {
+            const computerChoice = getComputerChoice();
+            const result = determineWinner(playerChoice, computerChoice);
+            
+            recordPlayerMove(playerChoice);
+            displayResult(playerChoice, computerChoice, result);
+        }
+
+        // --- Event Listeners ---
+        choiceBtns.forEach(button => {
+            button.addEventListener('click', () => {
+                const playerChoice = button.dataset.choice;
+                playGame(playerChoice);
+            });
+        });
+
+        resetBtn.addEventListener('click', () => {
+            score = { player: 0, computer: 0, ties: 0 };
+            playerHistory = [];
+            messageEl.textContent = 'Score and history reset. Start a new match!';
+            messageEl.className = ''; // Clear result class
+            playerMoveEl.textContent = '';
+            computerMoveEl.textContent = '';
+            updateScoreboard();
+        });
+    </script>
+</body>
+</html>
